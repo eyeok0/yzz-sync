@@ -1,0 +1,51 @@
+name: 两站数据同步
+
+# 主站（可写）：eve.yzz.me
+# 从站（只读镜像）：eyeoko.free.nf
+# 每 30 分钟把主站的 files/ 与 data/db.json 同步到从站。
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只比对，不修改从站"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-disk
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 同步（主站 -> 从站）
+        env:
+          MASTER_HOST: ${{ secrets.MASTER_HOST }}
+          MASTER_USER: ${{ secrets.MASTER_USER }}
+          MASTER_PASS: ${{ secrets.MASTER_PASS }}
+          MIRROR_HOST: ${{ secrets.MIRROR_HOST }}
+          MIRROR_USER: ${{ secrets.MIRROR_USER }}
+          MIRROR_PASS: ${{ secrets.MIRROR_PASS }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 sync_disk.py --dry-run --verify
+          else
+            python3 sync_disk.py --verify
+          fi
