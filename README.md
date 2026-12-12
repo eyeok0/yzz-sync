@@ -7,6 +7,7 @@
 
 ```
 sync_disk.py              同步脚本（仅用 Python 标准库 ftplib）
+backup_repo.py            站外备份：把主站数据/文件完整推到私有仓库
 deploy_mirror_patch.py    把 mirror/ 下的只读补丁上传到从站
 mirror/                   从站只读版源码（config.php / lib.php / index.php / action.php）
 source/site/              网盘站点源码（已清理明文密码；data/ files/ 里不含实际数据）
@@ -37,6 +38,19 @@ InfinityFree 会在 FTP 上传时按扩展名重压缩 `.png` / `.jpg` 等位图
 - `data/.htaccess`、`files/.htaccess`：各站自带的保护规则
 - 从站的 `downloads` 下载计数：每次同步以主站为准（从站计数会被重置）
 
+## 站外备份（私有仓库）
+
+两家主机商都不提供备份，且条款允许**无预警终止并删除全部数据**。
+因此每轮同步之后，`backup_repo.py` 会把主站的 `data/db.json` + `files/` 全量
+推送到私有仓库 **`eyeok0/yzz-sync-backup`**，作为站外完整副本：
+
+- 备份内容与主站逐文件一致（主站删掉的文件备份里也会清掉）
+- 只读取主站、只写入备份仓库，不影响两个线上站点
+- 本机手动运行：`python3 backup_repo.py`（读 `.env.local` 的 MASTER_* 与 `BACKUP_REPO`；
+  token 用 `BACKUP_TOKEN` 环境变量或 `~/.config/yzz-sync/github_token`）
+
+> 公开仓库 `yzz-sync` 只放代码，**永远不要**把真实数据提交进去；数据备份只在私有仓库。
+
 ## 本地使用
 
 ```bash
@@ -58,7 +72,7 @@ export MIRROR_HOST=ftp.infinityfree.com MIRROR_USER=... MIRROR_PASS=...
 ## 部署到 GitHub Actions
 
 1. 新建一个 GitHub 仓库（推荐 **Public**：公开仓库的 Actions 分钟数不限；私有仓库免费额度 2000 分钟/月，30 分钟一次大约会用到 1500~2200 分钟，可能超限）。代码里不含任何凭据，密码只存在 Secrets 中，公开仓库也不会泄露。
-2. 仓库 → Settings → Secrets and variables → Actions → 新建 6 个 Secret：
+2. 仓库 → Settings → Secrets and variables → Actions → 新建 7 个 Secret：
 
    | Secret | 值 |
    |---|---|
@@ -68,6 +82,7 @@ export MIRROR_HOST=ftp.infinityfree.com MIRROR_USER=... MIRROR_PASS=...
    | `MIRROR_HOST` | `ftp.infinityfree.com` |
    | `MIRROR_USER` | `if0_36796648` |
    | `MIRROR_PASS` | 从站 FTP 密码 |
+   | `BACKUP_TOKEN` | GitHub token（需对私有备份仓库 `eyeok0/yzz-sync-backup` 有写权限；建议用细粒度 PAT 限定到该仓库） |
 
 3. 打开 Actions → `两站数据同步` → Run workflow，先勾选 `dry_run` 跑一次，确认输出符合预期。
 4. 再不带 `dry_run` 跑一次正式同步。

@@ -49,3 +49,15 @@ jobs:
           else
             python3 sync_disk.py --verify
           fi
+
+      - name: 站外备份（主站数据 -> 私有仓库 yzz-sync-backup）
+        # 主机商不提供备份且可无预警删除数据，每轮同步后在主站之外再留一份完整副本。
+        # 该步骤只读取主站、只写入私有备份仓库，不影响两个站点。
+        env:
+          MASTER_HOST: ${{ secrets.MASTER_HOST }}
+          MASTER_USER: ${{ secrets.MASTER_USER }}
+          MASTER_PASS: ${{ secrets.MASTER_PASS }}
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          BACKUP_REPO: eyeok0/yzz-sync-backup
+        run: |
+          python3 backup_repo.py
