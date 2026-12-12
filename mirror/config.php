@@ -14,9 +14,9 @@ define('SITE_SLOGAN', '上传、整理、分享，一处搞定');
 // 页脚文字
 define('FOOTER_TEXT', 'Eyeoko 云盘 · 基于 PHP 的轻量文件分享空间');
 
-// 初始管理员密码（已加密，明文为 Yongshu@2026）
-// 首次登录后请在「管理 → 修改密码」中修改，之后本行不再生效。
-define('ADMIN_PASSWORD_HASH', '$2y$12$PwTDfkQkHI2FA5I/EYhSleTH3fc2iaoCC5hM2bOV.5VV.TbNWVw5e');
+// 管理员密码哈希（bcrypt）。本站为只读镜像（见下方 MIRROR_READONLY），登录已被禁用，
+// 此哈希仅作占位；公开仓库不附带任何可用密码。
+define('ADMIN_PASSWORD_HASH', 'REPLACE_WITH_YOUR_OWN_BCRYPT_HASH');
 
 // 分片上传的单片大小（MB）。若服务器限制更严，可调小到 1。
 define('CHUNK_MB', 2);
