@@ -1,0 +1,8 @@
+# 文件存储目录：禁止直接访问，所有下载都经过 download.php
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

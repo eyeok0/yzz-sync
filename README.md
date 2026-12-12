@@ -9,9 +9,13 @@
 sync_disk.py              同步脚本（仅用 Python 标准库 ftplib）
 deploy_mirror_patch.py    把 mirror/ 下的只读补丁上传到从站
 mirror/                   从站只读版源码（config.php / lib.php / index.php / action.php）
+source/site/              网盘站点源码（已清理明文密码；data/ files/ 里不含实际数据）
 .github/workflows/        GitHub Actions 定时任务
 .env.local                本机凭据（已在 .gitignore，切勿提交）
 ```
+
+> `source/site/config.php` 里的 `ADMIN_PASSWORD_HASH` 是占位符，部署前按文件内注释生成自己的 bcrypt 哈希。
+> 真实站点的清单、文件本体、管理员密码都不在仓库里（公开仓库不保存这些数据）。
 
 ## 同步做了什么
 
